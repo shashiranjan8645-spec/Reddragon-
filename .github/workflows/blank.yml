@@ -11,10 +11,10 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -24,12 +24,13 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Find project and Build Debug APK
+      - name: Unzip and Build Debug APK
         run: |
-          FOUND=$(find . -maxdepth 4 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)
+          unzip -o RedDragon-GameSpace-v3.zip -d project_src
+          FOUND=$(find project_src -maxdepth 4 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)
           if [ -z "$FOUND" ]; then
-            echo "ERROR: No Android project (settings.gradle) found in this repo!"
-            ls -la
+            echo "ERROR: settings.gradle not found inside zip!"
+            find project_src -maxdepth 3
             exit 1
           fi
           PROJECT_DIR=$(dirname "$FOUND")
@@ -39,7 +40,6 @@ jobs:
             chmod +x ./gradlew
             ./gradlew assembleDebug
           else
-            echo "gradlew not found, using Gradle 8.7..."
             gradle assembleDebug
           fi
 
