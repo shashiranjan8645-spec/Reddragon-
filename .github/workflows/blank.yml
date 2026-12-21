@@ -1,0 +1,23 @@
+Build a complete, production-ready Android app in Kotlin + Jetpack Compose (Material 3 dark theme, minSdk 26, targetSdk 34, compileSdk 34, JDK 17, AGP 8.3.2, Kotlin 1.9.24) called "MCForge Pack Studio" (package: com.mcforge.packstudio) that converts, fixes, and installs Minecraft Bedrock .mcpack / .mcaddon and Java Edition .zip packs. Include a ready-to-run .github/workflows/build.yml file that compiles app-debug.apk on GitHub Actions using Gradle 8.5 and uploads the APK artifact.
+
+Implement 4 bottom-navigation tabs backed by a clean coroutine-based PackEngine using only standard Android SDK libraries (org.json, java.util.zip, DocumentFile, FileProvider):
+
+1. Package to .mcpack:
+- Pick any .zip, .mcaddon, or folder via Storage Access Framework (OpenDocument / OpenDocumentTree).
+- Auto-detect and flatten nested root folders so manifest.json is always at the archive root.
+- Auto-generate or update a valid Bedrock format_version 2 manifest.json with customizable Pack Name, Description, Pack Type (Resource Pack / Global Resources "resources" vs Behavior Pack "data"), Version, min_engine_version (default [1, 21, 0]), and fresh RFC-4122 v4 UUIDs for both header and module.
+- Save output .mcpack files to Downloads/MCForge/.
+
+2. Edit, Fix & Split .mcpack / .mcaddon:
+- Inspect any .mcpack or .mcaddon and display manifest status, pack type, file count, and nested folder prefix.
+- Allow editing name, description, switching pack type (resources <-> data), updating min_engine_version, and toggling UUID regeneration to fix "Duplicate pack detected" errors.
+- Add "Split .mcaddon" to extract nested .mcpack files or manifest subfolders into separate *_RP.mcpack and *_BP.mcpack files, plus "Extract to .zip".
+
+3. Java Edition (.zip) <-> Bedrock (.mcpack) Converter:
+- Java -> Bedrock: Read pack.mcmeta and pack.png, generate Bedrock manifest.json (type: "resources") and pack_icon.png, and remap assets/minecraft/textures/block -> textures/blocks, textures/item -> textures/items, entity, gui -> ui, environment, painting, particle, colormap, misc, and sounds (with a filename mapping table for renamed blocks/items like grass_block_top.png -> grass_top.png, oak_planks.png -> planks_oak.png, golden_apple.png -> apple_golden.png, bow.png -> bow_standby.png).
+- Bedrock -> Java: Reverse-map textures and sounds, convert pack_icon.png -> pack.png, and generate pack.mcmeta with a user-selectable pack_format (default 34 for 1.21).
+- Display a conversion log showing mapped vs skipped files.
+
+4. Install & Apply Global Resources:
+- 1-Tap Import into Minecraft (Android 9-15+): Use FileProvider + Intent.ACTION_VIEW targeting com.mojang.minecraftpe (with chooser fallback) to import any generated or selected .mcpack directly.
+- Direct com.mojang Folder Install (SAF DocumentTree): Extract packs directly into resource_packs/ or behavior_packs/ and optionally prepend { "pack_id": "<header_uuid>", "version": [x, y, z] } to minecraftpe/global_resource_packs.json without duplicating existing UUIDs.
